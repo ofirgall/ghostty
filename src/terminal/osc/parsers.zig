@@ -19,6 +19,7 @@ pub const report_pwd = @import("parsers/report_pwd.zig");
 pub const rxvt_extension = @import("parsers/rxvt_extension.zig");
 pub const semantic_prompt = @import("parsers/semantic_prompt.zig");
 pub const unknown = @import("parsers/unknown.zig");
+pub const shader_override = @import("parsers/shader_override.zig");
 
 test {
     std.testing.refAllDecls(@This());

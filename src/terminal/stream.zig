@@ -138,6 +138,7 @@ pub const Action = union(Key) {
     xt_checksum_extension: XtChecksumExtension,
     program_status: ProgramStatus,
     soft_reset,
+    shader_override: bool,
 
     pub const Key = lib.Enum(
         lib.target,
@@ -246,6 +247,7 @@ pub const Action = union(Key) {
             "xt_checksum_extension",
             "program_status",
             "soft_reset",
+            "shader_override",
         },
     );
 
@@ -2968,6 +2970,10 @@ pub fn Stream(comptime H: type) type {
                 .hierarchical_context,
                 => {
                     log.debug("unimplemented OSC callback: {}", .{cmd});
+                },
+
+                .shader_override => |v| {
+                    self.handler.vt(.shader_override, v == .on);
                 },
 
                 .invalid => {

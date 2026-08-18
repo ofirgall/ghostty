@@ -177,6 +177,11 @@ pub const Command = union(Key) {
     /// doing, such as working or waiting on the user, or asks whether the
     /// terminal supports the protocol. See `ProgramStatus`.
     program_status: ProgramStatus,
+    /// OSC 7776. Fork-specific: per-surface shader override.
+    /// Programs can send this to suppress or restore custom shaders.
+    shader_override: ShaderOverride,
+
+    pub const ShaderOverride = enum { on, off };
 
     pub const SemanticPrompt = parsers.semantic_prompt.Command;
     pub const HierarchicalContext = parsers.hierarchical_context.Command;
@@ -222,6 +227,7 @@ pub const Command = union(Key) {
             "kitty_desktop_notification",
             "unknown",
             "program_status",
+            "shader_override",
         },
     );
 
@@ -485,6 +491,7 @@ pub const Parser = struct {
         @"133",
         @"552",
         @"777",
+        @"7776",
         @"1337",
         @"5522",
     };
@@ -556,6 +563,7 @@ pub const Parser = struct {
             .hierarchical_context,
             .unknown,
             .program_status,
+            .shader_override,
             => {},
         }
 
@@ -1059,9 +1067,19 @@ pub const Parser = struct {
 
             .@"0",
             .@"22",
-            .@"777",
             .@"8",
             => switch (c) {
+                ';' => self.captureTrailing(.fixed),
+                else => self.unknownOrInvalid(c),
+            },
+
+            .@"777" => switch (c) {
+                ';' => self.captureTrailing(.fixed),
+                '6' => self.state = .@"7776",
+                else => self.unknownOrInvalid(c),
+            },
+
+            .@"7776" => switch (c) {
                 ';' => self.captureTrailing(.fixed),
                 else => self.unknownOrInvalid(c),
             },
@@ -1180,6 +1198,8 @@ pub const Parser = struct {
             .@"133" => parsers.semantic_prompt.parse(self, terminator_ch),
 
             .@"777" => parsers.rxvt_extension.parse(self, terminator_ch),
+
+            .@"7776" => parsers.shader_override.parse(self, terminator_ch),
 
             .@"1337" => parsers.iterm2.parse(self, terminator_ch),
 
