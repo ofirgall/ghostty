@@ -19,14 +19,16 @@ install:
 .PHONY: install
 
 VERSION := $(shell grep '\.version = ' build.zig.zon | head -1 | sed 's/.*"\(.*\)".*/v\1/')
+# Fork releases get a suffix so they never collide with upstream's tags.
+RELEASE_TAG := $(VERSION)-fork
 release:
 	zig build -Doptimize=ReleaseFast
-	cd zig-out && zip -r Ghostty.app.zip Ghostty.app
-	gh release create $(VERSION) zig-out/Ghostty.app.zip --title "$(VERSION)" --generate-notes
+	cd zig-out && rm -f Ghostty.app.zip && zip -qr Ghostty.app.zip Ghostty.app
+	gh release create $(RELEASE_TAG) zig-out/Ghostty.app.zip --repo ofirgall/ghostty --target main --title "$(RELEASE_TAG)" --generate-notes
 .PHONY: release
 
 download:
-	gh release download $(VERSION) --repo ofirgall/ghostty --pattern 'Ghostty.app.zip' --dir /tmp
+	gh release download $(RELEASE_TAG) --repo ofirgall/ghostty --pattern 'Ghostty.app.zip' --dir /tmp
 	rm -rf /Applications/Ghostty.app
 	unzip -o /tmp/Ghostty.app.zip -d /Applications
 	rm /tmp/Ghostty.app.zip
